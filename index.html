@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#ffe9a8"><title>Монстрик</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;font-family:system-ui,sans-serif;background:#ffe9a8;overflow:hidden}
+button{font:inherit;border:0;cursor:pointer}
+#app,#cr{height:100%;max-width:700px;margin:auto;display:flex;flex-direction:column;position:relative}
+#top{display:flex;align-items:center;gap:8px;padding:8px 12px}
+#nm{font-size:22px;font-weight:700;flex:1}
+#bar{width:110px;height:18px;border-radius:9px;background:#fff9;overflow:hidden;border:2px solid #fff}
+#bar i{display:block;height:100%;background:#4c4;transition:width .5s}
+#cl{background:#ff6b6b;color:#fff;border-radius:12px;padding:4px 10px;font-weight:700}
+#ed{background:#fff8;border-radius:12px;padding:4px 8px}
+#say{margin:0 10px;background:#fff;border-radius:20px;padding:10px 14px;font-size:20px;text-align:center;box-shadow:0 2px 6px #0003;min-height:46px}
+#stage{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+#monw{flex:1;min-height:0;display:flex;justify-content:center}
+#monw svg{height:100%;max-width:100%}
+.jump svg{animation:j .5s 3}@keyframes j{50%{transform:translateY(-30px)}}
+.clap .arm.l{animation:cl .25s 8 alternate}.clap .arm.r{animation:cr .25s 8 alternate}
+@keyframes cl{to{transform:rotate(-55deg)}}@keyframes cr{to{transform:rotate(55deg)}}
+.chew .mth{animation:ch .3s 7 alternate;transform-origin:100px 125px}@keyframes ch{to{transform:scaleY(.4)}}
+.shake svg{animation:sh .2s 4}@keyframes sh{50%{transform:rotate(4deg)}}
+#panel{background:#fffd;border-radius:24px 24px 0 0;padding:8px;max-height:46%;overflow:auto;text-align:center;position:relative}
+#panel b{display:block;font-size:20px;margin:2px 24px 6px}
+.g{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.g button{width:84px;height:84px;border-radius:20px;background:#ffd86b;font-size:40px;line-height:1;padding:4px}
+.g small{display:block;font-size:12px}
+.x{position:absolute;top:4px;right:8px;background:none;font-size:22px}
+#act{position:absolute;inset:0;touch-action:none;z-index:5}
+#tool{position:absolute;font-size:48px;pointer-events:none;left:50%;top:60%}
+#pb{position:absolute;left:20%;right:20%;bottom:8px;height:16px;background:#fff9;border-radius:8px;overflow:hidden}
+#pb i{display:block;height:100%;width:0;background:#f90}
+#cur{position:absolute;inset:0;background:#6a4;z-index:6;display:flex;align-items:center;justify-content:center;font-size:60px;transition:transform 1s;transform:translateY(-100%)}
+#cur.on{transform:none}
+#night{position:absolute;inset:0;background:#102a;z-index:7;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:90px}
+#night small{font-size:18px}
+#dock{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px}
+#mic{width:76px;height:76px;border-radius:50%;background:#ff6b6b;font-size:38px;box-shadow:0 4px 0 #c44}
+#mic.on{background:#2c8;transform:scale(1.15)}
+.fl{background:#fff8;border-radius:12px;font-size:26px;padding:4px 8px}.fl.s{background:#fff;outline:3px solid #f90}
+#nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+#nav button{height:76px;border-radius:20px;font-size:42px;background:#ffc14d;box-shadow:0 4px 0 #d9921a}
+#nav button:active{transform:translateY(3px)}
+#cr{background:#ffe9a8;overflow:auto;padding:8px}
+#pv{height:34vh;display:flex;justify-content:center}#pv svg{height:100%}
+.row{display:flex;gap:6px;justify-content:center;margin:5px 0;flex-wrap:wrap}
+.row button{min-width:54px;height:54px;border-radius:14px;background:#fff;font-size:26px}
+.row button.s{outline:4px solid #f90}
+.sw{width:54px;height:54px;border-radius:50%!important;min-width:0!important}
+#nin{font-size:26px;border-radius:14px;border:3px solid #fff;padding:8px;width:60%}
+#ok{background:#4c4;color:#fff;font-size:30px;border-radius:20px;padding:10px 30px;margin:10px auto;display:block}
+#game{position:absolute;inset:0;background:#fffe;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#tc{height:min(46vh,300px);width:auto;border:3px solid #f90;background:#fff}
+.ctl{display:flex;gap:10px}.ctl button{width:64px;height:56px;border-radius:16px;background:#ffd86b;font-size:28px}
+#pz{display:grid;grid-template-columns:1fr 1fr;gap:4px;height:min(60vh,360px);aspect-ratio:200/262}
+#pz div{background:#fff;border-radius:8px;overflow:hidden}#pz div.s{outline:4px solid #f90}#pz svg{width:100%;height:100%}
+#panel label{font-size:16px}#panel input[type=range]{width:120px}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="cr" hidden></div>
+<div id="app" hidden>
+ <div id="top"><button id="cl">✖</button><span id="nm"></span><div id="bar"><i></i></div><button id="ed">⚙️</button></div>
+ <div id="say">…</div>
+ <div id="stage"><div id="monw"></div><div id="panel" hidden></div>
+  <div id="act" hidden><div id="tool"></div><div id="pb"><i></i></div></div><div id="cur">🚽</div><div id="game" hidden></div></div>
+ <div id="dock"><button class="fl" id="wd">👗</button><button class="fl" data-l="ru">🇷🇺</button><button class="fl" data-l="es">🇨🇱</button><button class="fl" data-l="en">🇬🇧</button><button id="mic">🎤</button></div>
+ <div id="nav"><button data-a="feed">🍎</button><button data-a="play">🧩</button><button data-a="wash">🪥</button><button data-a="idea">💡</button><button data-a="nrg">🔋</button></div>
+ <div id="night" hidden>😴<small>Коснись экрана, чтобы разбудить</small></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),CH='Эмма',LIM=1800;
+const COL=['#7ed957','#6ec6ff','#ff9ecb','#ffc14d','#b58cff'],CL=['#ff5a5a','#3b82f6','#ffd23f','#34c759'];
+const OPT={head:['⚪','🟦','🥚'],hair:['🚫','🌱','😈','🌀'],eyes:['●','●●','●●●'],nose:['⚫','🔺','··'],limbs:['➖','➕','🐙'],cloth:['👕','👗','🩳']};
+const LN={ru:'ru-RU',es:'es-CL',en:'en-US'};
+let S=null,V={},lang='ru',sleeping=false,pend=null,idea=false,tired=false,bedTeeth=false,rec,cb=null;
+try{S=JSON.parse(localStorage.monster)}catch(e){}
+const save=()=>{try{localStorage.monster=JSON.stringify(S)}catch(e){}};
+const R=(a)=>a[Math.floor(Math.random()*a.length)];
+/* ---------- рисование монстрика ---------- */
+function mon(L,o){
+ const c=COL[L.color],k=o.pj?'#8fd3ff':CL[L.kc],w=L.limbs==1?16:9;let s='<svg viewBox="0 0 200 262">';
+ const arm=(x,d)=>{const q=d=='l'?-1:1;return `<path class="arm ${d}" style="transform-origin:${x}px 170px" d="M${x} 170 q${q*30} ${L.limbs==2?-18:20} ${q*32} 45" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`};
+ s+=arm(62,'l')+arm(138,'r');
+ s+=`<path d="M82 222v28M118 222v28" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><ellipse cx="76" cy="254" rx="16" ry="7" fill="${c}"/><ellipse cx="124" cy="254" rx="16" ry="7" fill="${c}"/>`;
+ s+=`<ellipse cx="100" cy="185" rx="52" ry="48" fill="${c}"/>`;
+ if(L.cloth==0)s+=`<path d="M56 175Q100 160 144 175L148 215Q100 235 52 215Z" fill="${k}"/>`;
+ if(L.cloth==1)s+=`<path d="M70 160H130L158 235H42Z" fill="${k}"/>`;
+ if(L.cloth==2)s+=`<path d="M62 190H138V225Q100 240 62 225Z" fill="${k}"/><rect x="72" y="162" width="8" height="32" fill="${k}"/><rect x="120" y="162" width="8" height="32" fill="${k}"/>`;
+ if(o.pj)s+='<text x="75" y="205" font-size="18" fill="#fff">★ ★ ★</text>';
+ if(L.head==0)s+=`<circle cx="100" cy="95" r="56" fill="${c}"/>`;
+ if(L.head==1)s+=`<rect x="44" y="40" width="112" height="104" rx="34" fill="${c}"/>`;
+ if(L.head==2)s+=`<ellipse cx="100" cy="92" rx="48" ry="62" fill="${c}"/>`;
+ const hc='#5a3a8a';
+ if(L.hair==1)s+=`<g fill="${hc}"><ellipse cx="85" cy="40" rx="8" ry="16"/><ellipse cx="100" cy="34" rx="8" ry="20"/><ellipse cx="115" cy="40" rx="8" ry="16"/></g>`;
+ if(L.hair==2)s+=`<g fill="${hc}"><path d="M60 52L58 14L86 40Z"/><path d="M140 52L142 14L114 40Z"/></g>`;
+ if(L.hair==3)s+=`<g fill="${hc}"><circle cx="66" cy="46" r="14"/><circle cx="90" cy="36" r="14"/><circle cx="114" cy="36" r="14"/><circle cx="136" cy="46" r="14"/></g>`;
+ const ex=[[100],[78,122],[68,100,132]][L.eyes],er=[17,13,10][L.eyes];
+ ex.forEach(x=>{s+=o.sleep?`<path d="M${x-er+2} 88q${er-2} 10 ${2*er-4} 0" stroke="#333" stroke-width="3" fill="none"/>`:`<circle cx="${x}" cy="88" r="${er}" fill="#fff"/><circle cx="${x+2}" cy="90" r="${er/2.4}" fill="#222"/>`});
+ if(L.nose==0)s+='<circle cx="100" cy="106" r="6" fill="#0003"/>';
+ if(L.nose==1)s+='<path d="M100 98L108 112H92Z" fill="#0003"/>';
+ if(L.nose==2)s+='<circle cx="95" cy="107" r="2.5" fill="#0005"/><circle cx="105" cy="107" r="2.5" fill="#0005"/>';
+ s+='<circle cx="62" cy="112" r="8" fill="#f77a"/><circle cx="138" cy="112" r="8" fill="#f77a"/>';
+ const t=o.m||'smile';s+='<g class="mth">';
+ if(t=='smile')s+='<path d="M80 120Q100 142 120 120" stroke="#333" stroke-width="4" fill="none" stroke-linecap="round"/>'+(o.sp?'<text x="116" y="112" font-size="16">✨</text>':'');
+ if(t=='open'||t=='chew')s+=`<ellipse cx="100" cy="126" rx="19" ry="14" fill="#a33"/><rect x="85" y="112" width="30" height="9" rx="3" fill="#fff"/>`+(o.dirty?'<circle cx="92" cy="116" r="3" fill="#8a5"/><circle cx="104" cy="116" r="3" fill="#a85"/><circle cx="110" cy="117" r="2" fill="#8a5"/>':'')+(t=='open'?'<ellipse cx="100" cy="134" rx="9" ry="5" fill="#f66"/>':'');
+ if(t=='sad')s+='<path d="M82 134Q100 114 118 134" stroke="#333" stroke-width="4" fill="none" stroke-linecap="round"/>';
+ if(t=='bad')s+='<path d="M82 126Q100 118 118 126" stroke="#333" stroke-width="4" fill="none"/><ellipse cx="100" cy="134" rx="8" ry="11" fill="#f66"/>';
+ s+='</g>';
+ if(o.foam)[[70,170],[100,200],[130,180],[85,130],[118,92],[78,70],[100,150]].forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="12" fill="#fff" opacity=".9"/>`);
+ if(o.wet)[[60,60],[140,70],[80,160],[125,200],[100,40]].forEach(p=>s+=`<path d="M${p[0]} ${p[1]}q-6 10 0 14q6-4 0-14" fill="#4af"/>`);
+ if(o.sleep)s+='<text x="150" y="50" font-size="26" fill="#468">z Z</text>';
+ return s+'</svg>';
+}
+const draw=()=>{$('#monw').innerHTML=mon(S.look,V)};
+const fx=(c,ms)=>{const e=$('#monw');e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),ms)};
+/* ---------- голос ---------- */
+let RL='ru',gt;
+const vq=l=>speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(l));
+function say(t,l){l=l||'ru';$('#say').textContent=t;if(!window.speechSynthesis)return;speechSynthesis.cancel();
+ const sp=t.replace(/(\p{L})(?:-\1)+/gu,(m,a)=>a+a+a).replace(/[^\p{L}\p{N}\s,.!?-]/gu,'');
+ const u=new SpeechSynthesisUtterance(sp);u.lang={ru:'ru-RU',es:'es-CL',en:'en-US'}[l];u.pitch=S&&S.pitch||1.6;u.rate=S&&S.rate||.9;
+ const v=vq(l);if(v)u.voice=v;speechSynthesis.speak(u)}
+function listen(f,el){el=el||$('#mic');const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){say('На этом телефоне нет распознавания речи. Нажимай на кнопки!');return}
+ const r=rec=new SR();r.lang=LN[lang];r.interimResults=false;
+ r.onresult=e=>f(e.results[0][0].transcript);
+ r.onerror=e=>{if(e.error!='aborted')say('Я не расслышал. Нажми на микрофон и скажи ещё раз!')};
+ r.onend=()=>el.classList.remove('on');try{r.start();el.classList.add('on')}catch(e){}}
+const tog=(el,f)=>{el.onclick=()=>{if(el.classList.contains('on')){try{rec.stop()}catch(e){}return}try{speechSynthesis.cancel()}catch(e){}listen(f,el)}};
+/* ---------- разговор ---------- */
+const X=(ru,es,en)=>({ru,es,en});
+const RP=[[/привет|hola|hello|\bhi\b|buenas/i,()=>X(`Привет, ${CH}! Я так рад тебя видеть!`,`¡Hola, ${CH}! ¡Qué alegría verte!`,`Hi ${CH}! I'm so happy to see you!`)],
+[/как тебя зовут|cómo te llamas|your name/i,()=>X(`Меня зовут ${S.name}! А тебя зовут ${CH}.`,`¡Me llamo ${S.name}! Y tú eres ${CH}.`,`My name is ${S.name}! And you are ${CH}.`)],
+[/хочу (есть|кушать)|голод|hambre|hungry|want to eat/i,()=>X('Ой, давай покушаем! Нажми на яблочко внизу.','¡Vamos a comer! Toca la manzana de abajo.','Let\'s eat! Tap the apple below.')],
+[/люблю|te quiero|te amo|i love/i,()=>X('И я тебя очень-очень люблю!','¡Y yo te quiero mucho, mucho!','And I love you very, very much!')],
+[/спать|dormir|sleep|устал|cansad|tired/i,()=>X('Давай ложиться спать! Нажми на батарейку.','¡Vamos a dormir! Toca la batería.','Let\'s go to sleep! Tap the battery.')],
+[/играть|jugar|play/i,()=>X('Давай играть! Нажми на кубики.','¡Vamos a jugar! Toca los cubos.','Let\'s play! Tap the blocks.')],
+[/спасибо|gracias|thank/i,()=>X('Пожалуйста! Мне очень приятно.','¡De nada! Me alegra mucho.','You\'re welcome! That makes me happy.')],
+[/пока|chao|adiós|bye/i,()=>X('Пока-пока! Приходи скорее!','¡Chao! ¡Vuelve pronto!','Bye-bye! Come back soon!')]];
+const QS3={ru:['А какой твой любимый цвет?','Что ты сегодня делала?','Какое животное тебе нравится больше всех?','Что ты любишь кушать?','Ты любишь танцевать?'],
+es:['¿Cuál es tu color favorito?','¿Qué hiciste hoy?','¿Qué animal te gusta más?','¿Qué te gusta comer?','¿Te gusta bailar?'],
+en:['What is your favorite color?','What did you do today?','Which animal do you like most?','What do you like to eat?','Do you like to dance?']};
+const QS=QS3.ru;
+const FU3={ru:['Как здорово! А что было дальше?','Ух ты! А как его звали?','А что он любил кушать?','А какого он был цвета?','Ой! А кто ему помогал?'],
+es:['¡Qué bien! ¿Y qué pasó después?','¡Guau! ¿Cómo se llamaba?','¿Y qué le gustaba comer?','¿De qué color era?','¡Ay! ¿Quién lo ayudó?'],
+en:['How wonderful! What happened next?','Wow! What was its name?','What did it like to eat?','What color was it?','Oh! Who helped it?']};
+const YN={ru:['А почему?','Расскажи мне про это!','Ух ты! А что дальше?'],es:['¿Y por qué?','¡Cuéntame más!','¡Guau! ¿Y después?'],en:['And why?','Tell me more!','Wow! And then?']};
+const WH={ru:['Хороший вопрос! А ты как думаешь?','Ой, не знаю! А как думаешь ты?'],es:['¡Buena pregunta! ¿Tú qué piensas?','¡Uy, no sé! ¿Tú qué crees?'],en:['Good question! What do you think?','Oh, I don\'t know! What do you think?']};
+const EC={ru:k=>`Ты сказала «${k}»! `+R(['Как интересно! Расскажи про это побольше.','А что ты об этом думаешь?','Тебе это нравится? Почему?','А что ещё ты про это знаешь?']),
+es:k=>`¡Dijiste «${k}»! `+R(['¡Qué interesante! Cuéntame más.','¿Qué piensas de eso?','¿Te gusta? ¿Por qué?','¿Qué más sabes de eso?']),
+en:k=>`You said "${k}"! `+R(['How interesting! Tell me more.','What do you think about it?','Do you like it? Why?','What else do you know about it?'])};
+const BK={ru:k=>`Я помню, ты говорила про «${k}». А что ещё тебе нравится?`,es:k=>`Recuerdo que hablaste de «${k}». ¿Qué más te gusta?`,en:k=>`I remember you talked about "${k}". What else do you like?`};
+const STOP=/^(это|как|что|так|вот|мне|меня|тебя|очень|или|для|она|они|его|ещё|когда|потому|тоже|есть|этот|esta|este|que|qué|con|por|una|uno|los|las|pero|muy|the|and|you|are|this|that|with|for|have|was|what|very)$/i;
+const key=t=>t.toLowerCase().replace(/[.,!?¿¡]/g,'').split(/\s+/).filter(x=>x.length>3&&!STOP.test(x)).sort((a,b)=>b.length-a.length)[0];
+const MEM=[];
+function chat(t){const k=key(t),l=RL;let r;
+ if(/^\s*(да|нет|sí|si|no|yes|yeah|nope)\b/i.test(t))r=R(YN[l]);
+ else if(/\?|почему|зачем|как |por qué|cómo|why|how/i.test(t))r=R(WH[l]);
+ else if(!k)r=R(QS3[l]);
+ else if(idea)r=`«${k}»! `+R(FU3[l]);
+ else r=MEM.length&&Math.random()<.3?BK[l](MEM[0]):EC[l](k);
+ if(k){MEM.unshift(k);MEM.length=Math.min(MEM.length,3)}return r}
+function dl(t){if(/[а-яё]/i.test(t))return'ru';
+ if(/\b(the|is|are|you|my|i|have|want|what|hello|hi|dog|cat|yes|please|like|love|play)\b/i.test(t))return'en';
+ if(/[¿¡ñáéíóú]|\b(hola|quiero|tengo|gracias|por|favor|perro|gato|mamá|papá|jugar|comer|dormir|cómo|está|muy|con|una?|el|la|los|mi|tu|que|es|soy)\b/i.test(t))return'es';
+ return lang=='ru'?'en':lang}
+function heard(t){if(sleeping)return;RL=dl(t);$('#say').textContent='🎤 '+t;
+ if(pend){const p=pend;if(p.re.test(t)){pend=null;fx('jump',1500);return say(X('Правильно! Молодец, '+CH+'!','¡Correcto! ¡Muy bien, '+CH+'!','Correct! Well done, '+CH+'!')[RL],RL)}
+  if(++p.n>=2){pend=null;return say('Это '+p.a+'. Давай ещё загадку!')}return say(p.h)}
+ const r=RP.find(x=>x[0].test(t)),txt=r?r[1]()[RL]:chat(t);setTimeout(()=>say(txt,RL),600)}
+/* ---------- меню и действия ---------- */
+const close=()=>{$('#panel').hidden=true;$('#act').hidden=true;$('#game').hidden=true;clearInterval(gt);pend=null;idea=false};
+function menu(title,items){const p=$('#panel');p.hidden=false;
+ p.innerHTML=`<b>${title}</b><button class="x">✖</button><div class="g">`+items.map((it,i)=>`<button data-i="${i}">${it[0]}<small>${it[1]||''}</small></button>`).join('')+'</div>';
+ p.querySelector('.x').onclick=close;p.querySelectorAll('.g button').forEach(b=>b.onclick=()=>items[b.dataset.i][2]())}
+function act(st,done){close();const a=$('#act'),t=$('#tool'),b=$('#pb i');a.hidden=false;let i=0,p=0,lx=null,ly;
+ const go=()=>{const s=st[i];t.textContent=s.i;say(s.t);p=0;b.style.width=0;s.f&&s.f();draw()};go();
+ a.onpointerdown=e=>{lx=e.clientX;ly=e.clientY;a.setPointerCapture(e.pointerId)};a.onpointerup=()=>lx=null;
+ a.onpointermove=e=>{const r=a.getBoundingClientRect();t.style.left=e.clientX-r.left-24+'px';t.style.top=e.clientY-r.top-24+'px';
+  if(lx==null)return;p+=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;b.style.width=Math.min(100,p/6)+'%';
+  if(p>600){lx=null;st[i].e&&st[i].e();i++;draw();if(i>=st.length){a.hidden=true;done()}else go()}}}
+const teeth=()=>act([{i:'🪥',t:'Почисти мне зубки! Води щёткой туда-сюда.',f:()=>{V.m='open';V.dirty=1},e:()=>{V.dirty=0;V.sp=1}}],()=>{bedTeeth=true;fx('jump',1500);V.m='smile';draw();say('Ура! Зубки чистые и блестят!');setTimeout(()=>{V.sp=0;draw()},3000)});
+const bath=()=>act([{i:'🧽',t:'Намыль меня губкой!',e:()=>V.foam=1},{i:'🚿',t:'Теперь смой пену душем!',e:()=>{V.foam=0;V.wet=1}},{i:'🧻',t:'Вытри меня полотенцем!',e:()=>V.wet=0}],()=>{fx('jump',1500);say('Ура! Я чистый и пахну вкусно!')});
+function toilet(){close();say('Закрой шторку, мне нужно на горшок!');const c=$('#cur');c.classList.add('on');
+ setTimeout(()=>{say('Пш-ш-ш... Готово!');c.classList.remove('on');V.m='smile';draw();fx('jump',1500)},3000);setTimeout(()=>say('Ура! Я молодец!'),4300)}
+const FOOD=['🍎','🍌','🍇','🍓','🥕','🥦','🍝','🍚','🍗','🌭','🍦','🍕','🧅','🍋'],BAD=['🧅','🍋'];
+function feed(){say('Ням! Чем ты меня покормишь?');menu('Покорми меня',FOOD.map(f=>[f,'',()=>{
+ if(BAD.includes(f)){V.m='bad';draw();fx('shake',900);say('Бе-е-е! Это невкусно!');setTimeout(()=>{V.m='smile';draw()},1800)}
+ else{V.m='chew';draw();fx('chew',2200);say(R(['Ням-ням-ням!','Ммм, как вкусно!','Ням! Спасибо!']));setTimeout(()=>{V.m='smile';draw()},2300)}}]))}
+const RID=[['Зимой и летом одним цветом.',/ел(к|ь)|pino|abeto|tree|fir/i,'ёлка','Она растёт в лесу и колется.'],
+['Висит груша, нельзя скушать.',/лампоч|ampolleta|bulb|light/i,'лампочка','Она светит, когда темно.'],
+['Не лает, не кусает, а в дом не пускает.',/замок|candado|cerradura|lock/i,'замок','Его закрывают ключиком.'],
+['Сто одёжек, и все без застёжек.',/капуст|repollo|cabbage|\bcol\b/i,'капуста','Её кладут в суп.']];
+const ODD=[['🍎','🍌','🍇','🚗'],['🐶','🐱','🐰','🏠'],['👕','👗','🧦','🍕'],['🌳','🌷','🌻','⚽']];
+function play(){fx('jump',1600);$('#monw').classList.add('clap');setTimeout(()=>$('#monw').classList.remove('clap'),2200);say('Ура, играем! Во что хочешь?');
+ menu('Давай играть!',[['❓','загадка',()=>{const r=R(RID);pend={re:r[1],a:r[2],h:'Подумай ещё. '+r[3],n:0};say(r[0]+' Нажми на микрофон и скажи ответ!')}],
+ ['🔎','лишнее',odd],['📖','стишок',()=>say(R(['Сорока-ворона кашу варила, деток кормила. Этому дала, этому дала, этому дала. А этому не дала! Повторишь?','Ладушки-ладушки, где были? У бабушки! Что ели? Кашку. Что пили? Молочко. Попили, поели, шу-у, полетели! Повторишь?']))],
+ ['💬','поболтаем',()=>say(R(QS))],['🟦','тетрис',tetris],['🧩','паззл',puzzle]])}
+function odd(){const set=R(ODD),o=set[3],a=set.slice().sort(()=>Math.random()-.5);say('Найди лишнее! Что тут не подходит?');
+ menu('Что лишнее?',a.map(x=>[x,'',()=>{if(x==o){fx('jump',1500);say('Правильно! Молодец!');setTimeout(odd,2200)}else say('Хм, подумай ещё!')}]))}
+function ideaF(){close();idea=true;say(R(['У меня идея! Давай придумаем сказку! Про кого она будет?','У меня идея! Давай нарисуем меня! Какого цвета ты нарисуешь мои глаза?','У меня идея! Давай вырежем из бумаги снежинку! Позови маму, пусть даст ножницы. А какой она будет?','У меня идея! Давай слепим из пластилина друга для меня! Кто это будет?','У меня идея! Давай построим дом из подушек! Для кого он будет?']));fx('jump',1500)}
+function nrg(){const left=Math.max(0,100-S.used/LIM*100);say(left<=0?'Я очень устал, давай спать!':'Вот моя энергия. Когда она закончится, мне надо будет поспать.');
+ menu('Энергия: '+Math.round(left)+'%',[['👕','пижамка',()=>{S.pj=!S.pj;V.pj=S.pj;draw();say(S.pj?'Какая мягкая пижамка!':'Снял пижамку.')}],['🪥','зубки',teeth],['🌙','спать',sleep]])}
+function sleep(){if(!bedTeeth){say('Сначала почистим зубки!');return teeth()}
+ close();sleeping=true;V.sleep=1;V.m='smile';V.pj=1;draw();say('Спокойной ночи, '+CH+'! Сплю...');const t0=Date.now();
+ setTimeout(()=>{$('#night').hidden=false},1500);
+ $('#night').onclick=()=>{if(Date.now()-t0<8000)return;$('#night').hidden=true;sleeping=false;V.sleep=0;V.pj=S.pj=0;bedTeeth=false;S.used=0;tired=false;save();draw();say('Доброе утро! Я выспался и полон сил!');fx('jump',1500)}}
+const A={feed,play,wash:()=>{say('Давай приводить меня в порядок!');menu('Помоем?',[['🪥','зубки',teeth],['🛁','мыться',bath],['🚽','горшок',toilet]])},idea:ideaF,nrg};
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(sleeping)return;
+ if(S.used>=LIM&&b.dataset.a!='nrg'){say('Я устал... Давай спать!');return nrg()}A[b.dataset.a]()});
+document.querySelectorAll('.fl').forEach(b=>b.onclick=()=>{lang=b.dataset.l;document.querySelectorAll('.fl').forEach(x=>x.classList.toggle('s',x==b))});
+tog($('#mic'),heard);$('#wd').onclick=wardrobe;
+$('#monw').onclick=()=>{if(!sleeping){fx('jump',1500);say(R(['Хи-хи, щекотно!','Привет! Я тут!','Ура!']))}};
+$('#ed').onclick=settings;$('#cl').onclick=()=>{save();try{speechSynthesis.cancel()}catch(e){}window.close();setTimeout(()=>say('Пока-пока! Нажми кнопку «Домой» на телефоне, чтобы выйти.'),300)};
+/* ---------- энергия ---------- */
+setInterval(()=>{if(!S||sleeping||document.hidden)return;S.used++;$('#bar i').style.width=Math.max(0,100-S.used/LIM*100)+'%';
+ if(S.used>=LIM&&!tired){tired=true;say('Я очень устал... Мне нужно отдохнуть. Нажми на батарейку, уложим меня спать!')}if(S.used%10==0)save()},1000);
+
+const applyBg=()=>{const c=S.bg||'#ffe9a8';document.documentElement.style.background=document.body.style.background=$('#cr').style.background=c};
+const rowsH=(rows)=>rows.map(r=>`<div class="row" data-k="${r[0]}">`+r[1].map((v,i)=>v[0]=='#'?`<button class="sw" data-i="${i}" style="background:${v}"></button>`:`<button data-i="${i}">${v}</button>`).join('')+'</div>').join('');
+function wardrobe(){if(sleeping)return;const p=$('#panel'),L=S.look;p.hidden=false;
+ p.innerHTML='<b>Одежда и причёска</b><button class="x">✖</button>'+rowsH([['hair',OPT.hair],['cloth',OPT.cloth],['kc',CL],['color',COL]]);
+ p.querySelector('.x').onclick=close;const up=()=>p.querySelectorAll('.row button').forEach(b=>b.classList.toggle('s',L[b.parentNode.dataset.k]==b.dataset.i));
+ p.querySelectorAll('.row button').forEach(b=>b.onclick=()=>{L[b.parentNode.dataset.k]=+b.dataset.i;save();draw();up();fx('jump',700);say(R(['Ой, как красиво!','Мне нравится!','Ух ты, я такой нарядный!']))});up()}
+function settings(){if(sleeping)return;const p=$('#panel');p.hidden=false;const bg=['#ffe9a8','#cfeaff','#ffd6e8','#d8f5c8','#e6d9ff','#ffffff'];
+ p.innerHTML=`<b>⚙️ Настройки</b><button class="x">✖</button><div class="row">`+bg.map(c=>`<button class="sw" data-c="${c}" style="background:${c};border:3px solid #fff"></button>`).join('')+`</div><div class="row"><input id="sn" value="${S.name}" style="font-size:20px;width:55%;border-radius:12px;border:3px solid #fff;padding:6px"><button id="sv">💾</button></div><div class="row"><label>Тон голоса <input id="pt" type="range" min="1" max="2" step=".1" value="${S.pitch||1.6}"></label><label>Скорость <input id="rt" type="range" min=".6" max="1.2" step=".05" value="${S.rate||.9}"></label></div><div class="row"><button id="tt">🔊</button><button id="nw">🆕 Новый монстрик</button><button id="rs">🔋 Сбросить энергию</button></div>`;
+ p.querySelector('.x').onclick=close;
+ p.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.bg=b.dataset.c;save();applyBg()});
+ $('#sv').onclick=()=>{S.name=$('#sn').value.trim()||S.name;$('#nm').textContent=S.name;save();say('Теперь меня зовут '+S.name+'!')};
+ $('#pt').oninput=e=>{S.pitch=+e.target.value;save()};$('#rt').oninput=e=>{S.rate=+e.target.value;save()};
+ $('#tt').onclick=()=>say('Привет! Я '+S.name+'. Беее! Ням-ням!');
+ $('#nw').onclick=()=>{if(confirm('Создать нового монстрика?'))creator()};
+ $('#rs').onclick=()=>{S.used=0;tired=false;save();$('#bar i').style.width='100%';say('Я полон сил!')}}
+function tetris(){close();const g=$('#game');g.hidden=false;
+ g.innerHTML='<button class="x">✖</button><canvas id="tc" width="160" height="240"></canvas><div class="ctl"><button>◀</button><button>⟳</button><button>▶</button><button>⬇</button></div>';g.querySelector('.x').onclick=close;
+ const W=8,H=12,x=$('#tc').getContext('2d'),P=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]],C=['#f55','#fc3','#a5f','#5af','#fa5','#5c5','#f7a'];
+ let B=Array.from({length:H},()=>Array(W).fill(0)),p,px,py,pc;
+ const rot=m=>m[0].map((_,i)=>m.map(r=>r[i]).reverse()),hit=(m,X,Y)=>m.some((r,j)=>r.some((v,i)=>v&&(X+i<0||X+i>=W||Y+j>=H||B[Y+j][X+i])));
+ const nw=()=>{const k=Math.floor(Math.random()*7);p=P[k];pc=C[k];px=Math.floor((W-p[0].length)/2);py=0;if(hit(p,px,py)){B=Array.from({length:H},()=>Array(W).fill(0));say('Давай сначала!')}};
+ const dr=()=>{x.fillStyle='#fff';x.fillRect(0,0,160,240);B.forEach((r,j)=>r.forEach((v,i)=>{if(v){x.fillStyle=v;x.fillRect(i*20+1,j*20+1,18,18)}}));x.fillStyle=pc;p.forEach((r,j)=>r.forEach((v,i)=>v&&x.fillRect((px+i)*20+1,(py+j)*20+1,18,18)))};
+ const down=()=>{if(!hit(p,px,py+1))py++;else{p.forEach((r,j)=>r.forEach((v,i)=>v&&(B[py+j][px+i]=pc)));const n=B.filter(r=>r.some(v=>!v)),c=H-n.length;if(c){B=Array.from({length:c},()=>Array(W).fill(0)).concat(n);say('Молодец! Ты собрала линию!')}nw()}dr()};
+ nw();dr();const b=g.querySelectorAll('.ctl button');
+ b[0].onclick=()=>{if(!hit(p,px-1,py))px--;dr()};b[2].onclick=()=>{if(!hit(p,px+1,py))px++;dr()};b[1].onclick=()=>{const r=rot(p);if(!hit(r,px,py)){p=r;dr()}};b[3].onclick=down;
+ gt=setInterval(down,900);say('Тетрис! Собирай ровные линии.')}
+function puzzle(){close();const g=$('#game');g.hidden=false;let a=[0,1,2,3,4,5],s=-1;do a.sort(()=>Math.random()-.5);while(a.every((v,i)=>v==i));
+ const dr=()=>{const m=mon(S.look,{});g.innerHTML='<button class="x">✖</button><div id="pz">'+a.map((v,i)=>`<div class="${i==s?'s':''}" data-i="${i}">${m.replace('0 0 200 262',`${v%2*100} ${Math.floor(v/2)*87.33} 100 87.33`)}</div>`).join('')+'</div>';
+  g.querySelector('.x').onclick=close;g.querySelectorAll('#pz div').forEach(d=>d.onclick=()=>{const i=+d.dataset.i;if(s<0)s=i;else{[a[s],a[i]]=[a[i],a[s]];s=-1;if(a.every((v,k)=>v==k)){dr();fx('jump',1500);return say('Ура! Ты собрала монстрика!')}}dr()})};
+ dr();say('Собери мою картинку! Нажми на два кусочка, чтобы поменять их местами.')}
+/* ---------- создание монстрика ---------- */
+function creator(){$('#app').hidden=true;$('#cr').hidden=false;
+ const L=Object.assign({head:0,hair:1,eyes:1,nose:0,limbs:0,cloth:0,color:0,kc:0},S?S.look:{});
+ const rows=[['color',COL],['head',OPT.head],['hair',OPT.hair],['eyes',OPT.eyes],['nose',OPT.nose],['limbs',OPT.limbs],['cloth',OPT.cloth],['kc',CL]];
+ const cr=$('#cr');cr.innerHTML='<div id="pv"></div>'+rows.map(r=>`<div class="row" data-k="${r[0]}">`+r[1].map((v,i)=>v[0]=='#'?`<button class="sw" data-i="${i}" style="background:${v}"></button>`:`<button data-i="${i}">${v}</button>`).join('')+'</div>').join('')+`<div class="row"><input id="nin" placeholder="Как его зовут?" value="${S?S.name:''}"><button id="nmic">🎤</button></div><button id="ok">Готово ✅</button>`;
+ const upd=()=>{$('#pv').innerHTML=mon(L,{});cr.querySelectorAll('.row[data-k]').forEach(r=>r.querySelectorAll('button').forEach(b=>b.classList.toggle('s',L[r.dataset.k]==b.dataset.i)))};
+ cr.querySelectorAll('.row[data-k] button').forEach(b=>b.onclick=()=>{L[b.parentNode.dataset.k]=+b.dataset.i;upd()});upd();
+ tog($('#nmic'),t=>$('#nin').value=t.replace(/[.!?]/g,'').trim());
+ $('#ok').onclick=()=>{S=Object.assign(S||{used:0},{name:$('#nin').value.trim()||'Монстрик',look:L});save();start(true)};
+ if(!S)setTimeout(()=>{try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance('Давай создадим монстрика!'),{lang:'ru-RU'}))}catch(e){}},400)}
+function start(first){$('#cr').hidden=true;$('#app').hidden=false;V={};$('#nm').textContent=S.name;applyBg();draw();$('.fl').classList.add('s');
+ $('#bar i').style.width=Math.max(0,100-S.used/LIM*100)+'%';
+ say(first?`Ура! Меня зовут ${S.name}! Я твой друг, ${CH}! Нажми на микрофон и поговори со мной.`:`Привет, ${CH}! Я скучал!`);fx('jump',1500)}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+S&&S.look?start(false):creator();
+</script></body></html>
